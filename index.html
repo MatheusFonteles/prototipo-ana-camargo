@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda Ana Camargo</title>
+<meta name="claude:search" content="Protótipo navegável de um sistema para psicopedagoga independente, com dados fictícios. Mostra a agenda do dia, a gravação de um resumo de sessão que vira evolução no prontuário, a revisão dos rascunhos, fichas de pacientes, modelos de relatórios, triagem de novos contatos e o caixa do mês. Visual de app de celular em lilás e roxo com florzinhas, inclui exemplos de formulário de triagem para pais e de respostas automáticas no WhatsApp Business.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for one professional, calm and warm, built for 10-minute gaps
+   IDEA her paper notebook (caderno de atendimento): ruled lines, a coral margin rule, hanging times
+   PICTURE the day itself: large hanging times down a notebook margin, each child a line
+   COLOUR from her Instagram: lilac-white ground, deep lavender #5b3f8c dominant, daisy yellow #f6d77a support, rose #c93f76 for what is pending
+   TYPE Fredoka 600 display (her rounded post titles) + Nunito Sans text
+   LAYOUT laptop: green sidebar + page; phone: green header band, content, bottom tab bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#fdfbff,#191325);--ink:light-dark(#2b1f40,#efe8f9);--muted:light-dark(#685a80,#b5a8cb);
+--green:light-dark(#5b3f8c,#4a3473);--green-ink:light-dark(#5b3f8c,#cbb6f3);--sun:#f6d77a;--coral:light-dark(#c93f76,#ff8fba);
+--soft:light-dark(#f1ebfb,#251c35);--line:light-dark(#e2d8f2,#3a2e50);--card:light-dark(#ffffff,#201930);--rule:light-dark(#f4c6d8,#5a3049)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.1}
+h1{font-size:clamp(28px,4vw,38px);text-wrap:balance}
+h2{font-size:22px}
+h3{font-size:18px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100%}
+.side{background:var(--green);color:#fff;padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;gap:12px;align-items:center;color:#fff;text-decoration:none}
+.brand b{font:600 18px/1.1 Fredoka,sans-serif;display:block}
+.brand small{font-size:13px;opacity:.85}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:#fff;text-decoration:none;font-weight:600;min-height:44px}
+.nav a:hover{background:rgba(255,255,255,.1)}
+.nav a.on{background:#fff;color:#5b3f8c}
+.nav .n{margin-left:auto;background:var(--sun);color:#3b2d00;border-radius:99px;font-size:13px;font-weight:700;padding:0 8px;line-height:22px}
+.side .foot{margin-top:auto;font-size:13px;opacity:.85}
+.side .foot button{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:10px;padding:8px 12px;margin-top:8px;min-height:40px}
+main{padding:28px max(4vw,16px) 48px;max-width:1080px;width:100%}
+.top{display:none}
+.tabs{display:none}
+.proto{font-size:13px;color:var(--muted);margin:0 0 16px}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.head p{margin:6px 0 0;color:var(--muted)}
+.figs{display:flex;flex-wrap:wrap;gap:8px}
+.fig{background:var(--soft);border-radius:14px;padding:8px 14px;min-width:96px}
+.fig b{font:600 26px/1.1 Fredoka,sans-serif;display:block;white-space:nowrap}
+.fig span{font-size:13px;color:var(--muted)}
+.fig.warn b{color:var(--coral)}
+.week{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:20px}
+.week button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 4px;text-align:center;min-height:64px}
+.week button b{display:block;font:600 18px Fredoka,sans-serif}
+.week button span{font-size:13px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week button.on{background:var(--green);border-color:var(--green);color:#fff}
+.week button.on span{color:#fff;opacity:.9}
+.week button.today:not(.on){border-color:var(--green-ink);border-width:2px}
+.day{border-top:2px solid var(--line)}
+.slot{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:0 16px;align-items:center;min-height:64px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;position:relative}
+.slot::before{content:"";position:absolute;left:84px;top:0;bottom:0;width:2px;background:var(--rule)}
+.slot .t{font:600 24px/1 Fredoka,sans-serif;white-space:nowrap;color:var(--green-ink)}
+.slot .who{padding-left:16px}
+.slot .who b{font-size:17px}
+.slot .who small{display:block;color:var(--muted);font-size:14px}
+.slot .pend{display:block;color:var(--coral);font-size:14px;font-weight:600}
+.slot:hover .who b{text-decoration:underline}
+.slot.done .t{color:var(--muted)}
+.slot.now{background:color-mix(in srgb,var(--sun) 22%,transparent)}
+.pill{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.pill.ok{background:color-mix(in srgb,var(--green-ink) 16%,transparent);color:var(--green-ink)}
+.pill.todo{background:color-mix(in srgb,var(--coral) 15%,transparent);color:var(--coral)}
+.pill.now{background:var(--sun);color:#3b2d00}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:700;background:var(--green);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none;justify-content:center}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.line{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.btn.coral{background:var(--coral);color:#fff}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+.f textarea,.f input,.f select,.search{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:16px}
+.f textarea{min-height:64px;resize:vertical}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--soft);border-radius:99px;padding:4px 12px;font-size:14px}
+.chip.c{background:color-mix(in srgb,var(--coral) 14%,transparent);color:var(--coral);font-weight:600}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--line)}
+.list button.it{display:flex;gap:12px;align-items:center;width:100%;padding:12px 4px;background:none;border:0;text-align:left;min-height:56px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 15px Fredoka,sans-serif;background:var(--sun);color:#3b2d00;flex:none}
+.it .g{flex:1}
+.it small{display:block;color:var(--muted);font-size:14px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--green)}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+.tl{border-left:2px solid var(--rule);padding-left:16px}
+.tl .e{margin-bottom:16px}
+.tl .e b{display:block}
+.tl dl{margin:4px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:15px}
+.tl dt{color:var(--muted)}
+.tl dd{margin:0}
+.doc{white-space:pre-wrap;font-size:15px;line-height:1.6;background:var(--soft);border-radius:12px;padding:18px;max-height:520px;overflow:auto}
+.meter{height:14px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--green-ink);border-radius:99px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet{position:fixed;inset:0;background:rgba(10,20,18,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.open{display:flex}
+.sheet .in{background:var(--bg);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(16px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.sheet .in{border-radius:20px}}
+.sheet .x{float:right;background:var(--soft);border:0;border-radius:50%;width:40px;height:40px;font-size:20px;line-height:1}
+.opts{display:grid;gap:8px;margin-top:16px}
+.opts .btn{justify-content:flex-start}
+.rec{display:grid;place-items:center;gap:12px;padding:16px 0}
+.mic{width:112px;height:112px;border-radius:50%;border:0;background:var(--coral);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 10px color-mix(in srgb,var(--coral) 18%,transparent)}
+.mic.on{background:var(--green)}
+.wave{display:flex;gap:4px;height:36px;align-items:center}
+.wave i{width:5px;border-radius:3px;background:var(--green-ink);height:8px}
+.mic.on~.wave i{animation:w 1s ease-in-out infinite}
+.wave i:nth-child(2n){animation-delay:.2s}.wave i:nth-child(3n){animation-delay:.4s}
+@keyframes w{50%{height:34px}}
+@media(prefers-reduced-motion:reduce){.mic.on~.wave i{animation:none;height:20px}}
+.timer{font:600 28px Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.undo{background:#fff;border:0;color:#5b3f8c;font-weight:700;border-radius:8px;padding:6px 12px;min-height:32px;margin-left:10px}
+.exp td{vertical-align:middle}
+.exp input,.exp select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:16px}
+.exp .val{max-width:140px;text-align:right}
+.exp .del{background:none;border:0;color:var(--muted);font-size:22px;width:40px;height:40px;border-radius:10px}
+.exp .del:hover{background:var(--soft)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b1f40;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:30;display:none;max-width:calc(100% - 32px)}
+.how{display:block;text-decoration:none;color:inherit;margin:0}
+.how b{display:block;color:var(--green-ink);font-family:Fredoka,sans-serif;font-weight:600;font-size:18px}
+.how span{color:var(--muted);font-size:15px}
+.fp{max-width:460px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px}
+.fp-head{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.fp-head b{display:block;font-family:Fredoka,sans-serif;font-weight:600}
+.fp-head small{color:var(--muted)}
+.fp h2{margin-bottom:6px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:8px 0}
+.ck input{width:20px;height:20px;margin-top:2px;accent-color:var(--green);flex:none}
+.wa{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+.phone{border:1px solid var(--line);border-radius:28px;overflow:hidden;background:var(--soft)}
+.ph-head{background:var(--green);color:#fff;padding:12px 16px}
+.ph-head b{display:block}.ph-head small{opacity:.85;font-size:13px}
+.msgs{padding:14px;display:flex;flex-direction:column;gap:8px;min-height:440px}
+.msg{max-width:84%;padding:8px 12px;border-radius:14px;font-size:15px;background:var(--card);border:1px solid var(--line);align-self:flex-start}
+.msg.out{align-self:flex-end;background:color-mix(in srgb,var(--green-ink) 14%,var(--card))}
+.msg small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.msg a{color:var(--green-ink);font-weight:700}
+.qr td:first-child{font-weight:700;color:var(--green-ink);white-space:nowrap}
+@media(max-width:899px){.wa{grid-template-columns:minmax(0,1fr)}}
+.empty{padding:32px 0;text-align:center;color:var(--muted)}
+.note a{color:var(--green-ink);font-weight:700}
+.note{font-size:14px;color:var(--muted);background:color-mix(in srgb,var(--sun) 18%,transparent);border-radius:10px;padding:10px 14px;margin-bottom:16px}
+details summary{cursor:pointer;font-weight:700;color:var(--green-ink);min-height:32px}
+@media(max-width:899px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+.mtop{position:sticky;top:0;z-index:10}
+.top{display:flex;align-items:center;background:var(--green);color:#fff;padding:10px 16px}
+.top a.d{color:#fff;font-weight:700;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:8px 12px}
+main{padding:18px 16px 40px}
+.tabs{display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;font-size:14px;font-weight:700;color:var(--muted);text-decoration:none;min-height:40px;white-space:nowrap}
+.tabs a svg{width:18px;height:18px}
+.tabs a.on{background:var(--soft);color:var(--green-ink)}
+.tabs .n{background:var(--coral);color:#fff;border-radius:99px;font-size:12px;line-height:18px;padding:0 6px}
+}
+@media(max-width:600px){
+.cols{grid-template-columns:minmax(0,1fr)}
+.slot{grid-template-columns:64px minmax(0,1fr);gap:0 12px}
+.slot::before{left:64px}
+.slot .t{font-size:20px}
+.slot .pill{grid-column:2;justify-self:start;margin:6px 0 0 16px}
+.week button span:last-child{display:none}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));width:100%}
+.fig b{font-size:clamp(20px,6vw,26px)}
+.head{align-items:stretch}
+.pay thead{display:none}
+.pay tr,.ft tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.pay td,.ft td{border:0;padding:0;align-self:center}
+.pay td:nth-child(1){font-weight:700}
+.pay td:nth-child(5){grid-column:2;grid-row:1;justify-self:end}
+.pay td:nth-child(2){grid-column:1;grid-row:2;color:var(--muted)}
+.pay td:nth-child(3){display:none}
+.pay td:nth-child(4){grid-column:2;grid-row:2}
+.pay td:nth-child(6),.ft td:last-child{grid-column:1/-1}
+.pay .row,.ft .row{flex-wrap:wrap!important}
+.exp thead{display:none}
+.exp tr{display:grid;grid-template-columns:minmax(0,1fr) 112px 40px;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.exp td{border:0;padding:0}
+.exp td:first-child{grid-column:1/-1}
+.exp .val{max-width:none}
+.toast{left:16px;right:16px;transform:none;max-width:none;bottom:16px}
+.week button{min-height:56px}
+.fig{min-width:0;flex:1}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<a class="brand" href="#hoje"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#e6dcf7"/><g fill="#fff" stroke="#5b3f8c" stroke-width="1.5"><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(60 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(120 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(180 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(240 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(300 22 22)"/></g><circle cx="22" cy="22" r="4.5" fill="#f6d77a" stroke="#5b3f8c" stroke-width="1.5"/></svg><span><b>Ana Camargo</b><small>Neuropsicopedagogia</small></span></a>
+<nav class="nav" id="nav"></nav>
+<div class="foot">Protótipo com dados fictícios. O que você mexer fica só neste aparelho.<br><button id="reset1">Restaurar exemplo</button></div>
+</aside>
+<div>
+<div class="mtop"><header class="top"><a class="brand" href="#hoje"><svg width="36" height="36" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#e6dcf7"/><g fill="#fff" stroke="#5b3f8c" stroke-width="1.5"><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(60 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(120 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(180 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(240 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(300 22 22)"/></g><circle cx="22" cy="22" r="4.5" fill="#f6d77a" stroke="#5b3f8c" stroke-width="1.5"/></svg><span><b>Ana Camargo</b><small>Neuropsicopedagogia</small></span></a></header><nav class="tabs" id="tabs" aria-label="Seções"></nav></div>
+<main id="main"></main>
+</div>
+</div>
+<div class="sheet" id="sheet"><div class="in" id="sheetIn" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=new Date();today.setHours(12,0,0,0);
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+const fmt=(d,o)=>new Intl.DateTimeFormat('pt-BR',o).format(d);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const age=b=>{const d=fromKey(b);let a=today.getFullYear()-d.getFullYear();if(today<new Date(today.getFullYear(),d.getMonth(),d.getDate()))a--;return a};
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
+const FIELDS=[['trab','O que foi trabalhado'],['dif','Dificuldades observadas'],['ret','Retomar na próxima sessão'],['mat','Material para casa'],['fam','Conversa com a família']];
+const DOCS=['Relatório de avaliação','Plano de intervenção','Síntese do plano para os responsáveis','Relatório para a escola','Relatório de evolução anual','Relatório para médico'];
+const icon={hoje:'<path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"/>',revisar:'<path d="M5 4h10l4 4v12H5zM9 13l2 2 4-4"/>',pacientes:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M18 14c2 1 3 3 3 6"/>',documentos:'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',novos:'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.5 10.5h5"/>',caixa:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>'};
+const ico=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon[k]}</svg>`;
+const ROUTES=[['hoje','Hoje'],['revisar','Revisar'],['pacientes','Pacientes'],['documentos','Documentos'],['novos','Novos contatos'],['caixa','Caixa']];
+
+function seed(){
+const P=[
+['helena','Helena Prado',8,'3º ano','E. M. Monteiro Lobato','Renata Prado','mãe','indicação da mãe do Theo','dificuldade na leitura e trocas na escrita','consciência fonológica','troca de p/b na escrita espontânea','sílabas complexas com lh e nh','que a Helena está lendo placas no carro','pacote',null],
+['theo','Theo Martins',7,'2º ano','Colégio Santa Clara','Juliana Martins','mãe','pediatra','agitação e frustração quando erra','regulação emocional em jogos de regra','chorou ao perder a segunda partida, se recuperou com a respiração do balão','o combinado de respirar antes de desistir','que a rotina de sono melhorou','sessao','avó'],
+['laura','Laura Nogueira',10,'5º ano','Colégio Integração','Paula Nogueira','mãe','indicação da escola','dificuldade em matemática e ansiedade em provas','raciocínio lógico-matemático','travou em problemas com duas operações','frações com material concreto','a prova de quinta e a ansiedade da Laura','pacote',null],
+['davi','Davi Rocha',9,'4º ano','E. E. Paulo Freire','Carla Rocha','mãe','indicação da mãe da Alice','desatenção e lição de casa que não termina','atenção sustentada e organização','perdeu o foco depois de 15 minutos de tarefa','a agenda visual da lição de casa','que o Davi esqueceu a agenda duas vezes','sessao','funcionária da casa'],
+['alice','Alice Moreira',6,'1º ano','Escola Pequeno Príncipe','Fernanda Moreira','mãe','indicação da mãe do Davi','alfabetização mais lenta que a turma','correspondência letra-som','confundiu e/i em palavras novas','vogais com jogo de memória','que a Alice pede para ler antes de dormir','pacote',null],
+['miguel','Miguel Tavares',11,'6º ano','Colégio Objetivo','Rogério Tavares','pai','neuropediatra','TDAH em acompanhamento, dificuldade de organização','planejamento e funções executivas','esqueceu de trazer o caderno de novo','o checklist da mochila','a consulta com a neuro no dia 15','sessao',null],
+['sofia','Sofia Lima',8,'3º ano','E. M. Cecília Meireles','Beatriz Lima','mãe','indicação da mãe da Helena','timidez e choro na hora de ler em voz alta','leitura em voz alta com segurança','leu baixinho no começo e ganhou confiança no final','leitura compartilhada com o fantoche','que a professora elogiou a leitura','pacote','tia'],
+['bento','Bento Alves',12,'7º ano','Colégio Bandeirantes','Marina Alves','mãe','indicação da escola','produção de texto desorganizada','estrutura de texto e planejamento da escrita','não separou parágrafos','o roteiro de começo, meio e fim','que o Bento tem redação na semana que vem','sessao',null],
+['clara','Clara Duarte',9,'4º ano','E. M. Anita Garibaldi','Patrícia Duarte','mãe','indicação da mãe da Laura','baixa tolerância à frustração e brigas na escola','regulação emocional e nomear sentimentos','ficou irritada com o quebra-cabeça e pediu pausa sozinha','o termômetro das emoções','uma briga no recreio na segunda','pacote',null],
+['rafael','Rafael Souza',7,'2º ano','Escola Recanto','Daniela Souza','mãe','indicação da mãe da Sofia','dificuldade de coordenação motora fina e letra','grafomotricidade','apertou demais o lápis e cansou rápido','traçado com massinha antes da escrita','que o Rafael está usando o engrossador de lápis','sessao',null]];
+const by=today.getFullYear();
+const pats=P.map((a,i)=>{let bm=i===3?addD(today,2):new Date(by,(i*5+2)%12,(i*7)%27+1,12);if(i!==3&&Math.abs(bm-today)<864e5*10)bm=new Date(by,bm.getMonth()+3,bm.getDate(),12);const birth=i===3?key(new Date(by-a[2]-1,bm.getMonth(),bm.getDate(),12)):key(new Date(by-a[2]-(i%2),bm.getMonth(),bm.getDate(),12));
+return{id:a[0],name:a[1],birth,grade:a[3],school:a[4],guardian:a[5],rel:a[6],ref:a[7],complaint:a[8],focus:a[9],dif:a[10],ret:a[11],fam:a[12],mode:a[13],brought:a[14],since:key(addD(today,-30*(3+i%6))),
+plan:[`Desenvolver ${a[9]}`,'Fortalecer autonomia na rotina escolar','Orientar a família com estratégias para casa'],
+pend:[{t:`Retomar ${a[11]}`,done:false}],
+evol:[-7,-14].map(n=>({date:key(addD(today,n)),...sample(a,true)}))}});
+const st={pats,sess:{},drafts:[],leads:[
+{id:'l1',child:'Lívia Ferraz',age:8,grade:'3º ano',guardian:'Camila Ferraz',ref:'mãe da Clara',complaint:'Se recusa a ir para a escola, chora muito na entrada e tem crises quando é contrariada.',avail:'terça ou quinta à tarde',origem:'Link de triagem',status:'novo',at:key(today)},
+{id:'l2',child:'Pedro Galvão',age:10,grade:'5º ano',guardian:'Marcos Galvão',ref:'professora do Bento',complaint:'Lê bem mas não entende o que leu, notas baixas em interpretação.',avail:'sábado de manhã',origem:'Anotado por ela',status:'novo',at:key(addD(today,-1))},
+{id:'l3',child:'Isabela Reis',age:9,grade:'4º ano',guardian:'Tatiane Reis',ref:'Instagram',complaint:'Pais em separação litigiosa, querem um laudo para o processo.',avail:'qualquer dia',origem:'Link de triagem',status:'encaminhado',to:'Dra. Mariana Lopes, psicóloga',at:key(addD(today,-4))}],
+pay:{}};
+const w=today.getDay();
+const d0=addD(today,-(w===0?6:w-1));
+for(let i=0;i<6;i++){const d=addD(d0,i),k=key(d),list=daySlots(d,pats);
+st.sess[k]=list.map((s,j)=>({...s,st:d<today||(+d===+today&&j<2)?'presente':'agendada'}));}
+const tk=key(today);
+if(st.sess[tk]&&st.sess[tk].length>2){st.sess[tk][0].sum='rascunho';st.drafts.push(mkDraft(pats.find(p=>p.id===st.sess[tk][0].p),tk,st.sess[tk][0].h));}
+const yk=key(addD(today,-1));
+(st.sess[yk]||[]).slice(1,3).forEach(s=>{s.sum='rascunho';st.drafts.push(mkDraft(pats.find(p=>p.id===s.p),yk,s.h))});
+Object.values(st.sess).flat().forEach(s=>{if(s.st==='presente'&&!s.sum)s.sum='aprovado'});
+if(st.sess[tk]&&st.sess[tk][1])st.sess[tk][1].sum=null;
+pats.forEach((p,i)=>st.pay[p.id]=i%4===1?'pendente':i===6?'atrasado':'pago');
+return st}
+function daySlots(d,pats){const w=d.getDay();if(w===0)return[];
+const loc=w===1?'Santana':'Guarulhos',hrs=w===6?[8,9,10,11]:w===1?[13,14,15,16,17]:[13,14,15,16,17,18];
+return hrs.map((h,j)=>({h,loc,p:pats[(w*3+j)%pats.length].id}))}
+function sample(a,old){const f=a[9]??a.focus,P=a.name?a:null;
+return{trab:`Atividades de ${f} com jogo e registro no caderno.`,dif:old?`Oscilou na atenção no fim da sessão.`:`${(P?P.dif:a[10]).replace(/^./,c=>c.toUpperCase())}.`,ret:`${(P?P.ret:a[11]).replace(/^./,c=>c.toUpperCase())}.`,mat:`Ficha de reforço de ${f} para casa.`,fam:`${P?P.rel:a[6]} contou ${P?P.fam:a[12]}.`}}
+function mkDraft(p,k,h){const s=sample(p,false);return{id:'d'+Math.random().toString(36).slice(2,8),p:p.id,date:k,h,...s,
+tr:`Sessão da ${p.name.split(' ')[0]}. Hoje trabalhei ${p.focus}, a gente fez o jogo e depois registrou no caderno. ${s.dif} Preciso ${p.ret.startsWith('o ')||p.ret.startsWith('a ')?'retomar '+p.ret:'retomar '+p.ret} semana que vem e preparar uma ficha de reforço pra casa. Conversei com a ${p.rel}, ela contou ${p.fam}.`}}
+
+const SK='ana-proto-v1';
+let S;try{S=JSON.parse(localStorage.getItem(SK))}catch(e){S=null}
+if(!S||!S.pats||(today.getDay()!==0&&!S.sess[key(today)]))S=seed();
+let nextPid=null;
+if(!S.exp)S.exp=[{d:'Aluguel da sala em Guarulhos',v:1500,t:'Fixa'},{d:'Aluguel da sala em Santana',v:600,t:'Fixa'},{d:'Materiais pedagógicos e jogos',v:180,t:'Variável'},{d:'Celular e internet',v:120,t:'Fixa'}];
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+const pat=id=>S.pats.find(p=>p.id===id);
+let view={day:key(today),pid:null,doc:{p:S.pats[0].id,t:0},lead:null,q:''};
+const toast=(m,undo)=>{const t=$('#toast');t.textContent=m;toast.undo=undo||null;if(undo){const u=document.createElement('button');u.textContent='Desfazer';u.className='undo';t.append(' ',u)}t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>{t.style.display='none';toast.undo=null},undo?6000:2600)};
+$('#toast').addEventListener('click',e=>{if(e.target.closest('.undo')&&toast.undo){toast.undo();toast.undo=null;$('#toast').style.display='none';render()}});
+const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
+const copy=t=>{try{navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>toast('Não deu para copiar aqui'))}catch(e){toast('Não deu para copiar aqui')}};
+
+function navHTML(tab){const n={revisar:S.drafts.length,novos:S.leads.filter(l=>l.status==='novo').length};
+const items=ROUTES;
+return items.map(([k,l])=>`<a href="#${k}" class="${cur()===k?'on':''}">${ico(k)}<span>${tab&&k==='novos'?'Novos':l}</span>${n[k]?`<span class="n">${n[k]}</span>`:''}</a>`).join('')}
+const HID=['triagem','whatsapp'];
+const cur=()=>{const h=location.hash.slice(1);return ROUTES.some(r=>r[0]===h)||HID.includes(h)?h:'hoje'};
+
+function render(){$('#nav').innerHTML=navHTML(false);$('#tabs').innerHTML=navHTML(true);const on=$('#tabs .on');if(on)$('#tabs').scrollLeft=on.offsetLeft-60;
+const r=cur();$('#main').innerHTML=(view.pid&&r==='pacientes')?vPatient(pat(view.pid)):({hoje:vHoje,revisar:vRevisar,pacientes:vPacientes,documentos:vDocs,novos:vNovos,caixa:vCaixa,triagem:vTriagem,whatsapp:vWhats}[r])();save()}
+
+function vHoje(){const d=fromKey(view.day),list=S.sess[view.day]||[],isT=view.day===key(today);
+const wd=today.getDay(),wk=[0,1,2,3,4,5].map(i=>key(addD(today,i-(wd===0?6:wd-1))));const arem=Object.values(S.sess).flat().filter(s=>s.st==='falta'&&s.fd==='a remarcar').length;const todo=(S.sess[key(today)]||[]).filter(s=>s.st==='presente'&&!s.sum).length;
+const bd=S.pats.filter(p=>{const b=fromKey(p.birth);for(let i=0;i<7;i++){const x=addD(today,i);if(x.getDate()===b.getDate()&&x.getMonth()===b.getMonth())return true}return false});
+return `<p class="proto">Protótipo · dados fictícios</p>
+<div class="head"><div><h1>${isT?'Hoje, ':''}${fmt(d,{weekday:'long',day:'numeric',month:'long'})}</h1><p>${list.length?`${list[0].loc} · ${pad(list[0].h)}h às ${pad(list.at(-1).h+1)}h`:'Sem atendimentos'}</p></div>
+<div class="figs"><div class="fig"><b>${list.length}</b><span>atendimentos</span></div><div class="fig ${todo?'warn':''}"><b>${todo}</b><span>sem resumo</span></div><div class="fig"><b>${S.drafts.length}</b><span>para revisar</span></div></div></div>
+${bd.map(p=>`<div class="note"><b>Aniversário:</b> ${esc(p.name)} faz ${age(p.birth)+1} anos em ${fmt(fromKey(p.birth),{day:'numeric',month:'long'})}. <a href="${wa(`Oi, ${p.guardian.split(' ')[0]}! Passando para desejar um feliz aniversário para ${p.name.split(' ')[0]}! Um beijo, Ana`)}" target="_blank" rel="noopener">Preparar mensagem</a></div>`).join('')}
+${arem?`<div class="note"><b>${arem} falta${arem>1?"s":""} para remarcar.</b> <a href="#caixa">Escolher data e horário</a></div>`:""}<div class="week">${wk.map(k=>{const x=fromKey(k),s=S.sess[k]||[];return`<button data-day="${k}" class="${k===view.day?'on':''} ${k===key(today)?'today':''}"><span>${fmt(x,{weekday:'short'}).replace('.','')}</span><b>${x.getDate()}</b><span>${s.length?s[0].loc:'—'}</span></button>`}).join('')}</div>
+<div class="day">${list.length?list.map((s,i)=>{const p=pat(s.p),now=isT&&i===2&&s.st==='agendada';const pd=p.pend.filter(x=>!x.done);
+const tag=s.st==='falta'?(s.fd==='abonada'?'<span class="pill">Falta abonada</span>':`<span class="pill todo">Falta · ${s.fd==='cobrada'?(s.paid?'paga':'a cobrar'):s.fd==='remarcada'?'remarcada':'a remarcar'}</span>`):s.st==='agendada'?(now?'<span class="pill now">Próxima</span>':'<span class="pill">Agendada</span>'):!s.sum?'<span class="pill todo">Gravar resumo</span>':s.sum==='rascunho'?'<span class="pill">Rascunho</span>':'<span class="pill ok">Evolução ok</span>';
+return`<button class="slot ${s.st!=='agendada'?'done':''} ${now?'now':''}" data-slot="${i}"><span class="t">${pad(s.h)}:00</span><span class="who"><b>${esc(p.name)}</b><small>${age(p.birth)} anos · ${esc(p.grade)}${p.brought?` · vem com a ${esc(p.brought)}`:''}${s.repo?' · reposição':''}</small>${s.st==='agendada'&&pd.length?`<span class="pend">${esc(pd[0].t)}</span>`:''}</span>${tag}</button>`}).join(''):'<p class="empty">Nenhum atendimento neste dia.</p>'}</div>`}
+
+function slotSheet(i){const s=S.sess[view.day][i],p=pat(s.p),first=p.guardian.split(' ')[0];
+const msg=`Oi, ${first}! Hoje a ${p.name.split(' ')[0]} trabalhou ${p.focus}. ${p.ret.replace(/^./,c=>c.toUpperCase())} fica para a próxima sessão. Qualquer coisa me chama! Ana`;
+openSheet(`<button class="x" data-close aria-label="Fechar">×</button><h2>${esc(p.name)}</h2><p class="muted">${pad(s.h)}:00 · ${s.loc} · ${esc(p.complaint)}</p>
+${p.pend.filter(x=>!x.done).length?`<div class="chips">${p.pend.filter(x=>!x.done).map(x=>`<span class="chip c">${esc(x.t)}</span>`).join('')}</div>`:''}
+<div class="opts"><button class="btn" data-act="rec" data-i="${i}">${ico('revisar')} Gravar resumo da sessão</button>
+<button class="btn ghost" data-act="pres" data-i="${i}">Marcar presença</button>
+<details><summary>Marcar falta</summary><div class="row" style="margin-top:8px"><button class="btn line small" data-act="falta" data-v="cobrada" data-i="${i}">Cobrar</button><button class="btn line small" data-act="falta" data-v="remarcada" data-i="${i}">Remarcar</button><button class="btn line small" data-act="falta" data-v="abonada" data-i="${i}">Abonar</button></div></details>
+<a class="btn ghost" href="${wa(msg)}" target="_blank" rel="noopener">Mensagem para ${esc(first)} (${esc(p.rel)})</a>
+<button class="btn ghost" data-act="ficha" data-p="${p.id}">Abrir ficha</button></div>`)}
+
+let recT=null;
+function recSheet(pid,i){const p=pat(pid);openSheet(`<button class="x" data-close aria-label="Fechar">×</button><h2>Resumo · ${esc(p.name.split(' ')[0])}</h2>
+<p class="muted">Fale do jeito que anotaria no caderno. Lembrete do que costuma entrar:</p>
+<div class="chips">${FIELDS.map(f=>`<span class="chip">${f[1]}</span>`).join('')}</div>
+<div class="rec"><button class="mic" id="mic" aria-label="Gravar"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<div class="wave">${'<i></i>'.repeat(14)}</div><div class="timer" id="timer">0:00</div><div class="muted" id="recMsg">Toque para gravar</div></div>
+<details><summary>Prefiro digitar</summary><div class="f"><textarea id="typed" placeholder="Trabalhei..., teve dificuldade em..., retomar..."></textarea></div><button class="btn small" data-act="typed" data-p="${pid}" data-i="${i}">Criar rascunho</button></details>
+<details><summary>Fotografar a página do caderno</summary><p class="muted">Escolha a foto. No sistema real, o texto da letra dela vira rascunho.</p><input type="file" accept="image/*" id="photo" data-p="${pid}" data-i="${i}"></details>
+<p class="muted" style="font-size:13px;margin-top:16px">Simulação: no protótipo o áudio não é gravado e a transcrição é um texto de exemplo.</p>`);
+const mic=$('#mic');let t0=0;mic.onclick=()=>{if(!mic.classList.contains('on')){mic.classList.add('on');t0=Date.now();$('#recMsg').textContent='Gravando… toque para terminar';recT=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#timer').textContent=`${Math.floor(s/60)}:${pad(s%60)}`},250)}
+else{clearInterval(recT);mic.classList.remove('on');$('#recMsg').textContent='Organizando o resumo…';setTimeout(()=>finishRec(pid,i),1200)}}}
+function finishRec(pid,i,txt){const p=pat(pid),k=i!=null&&view.day?view.day:key(today),s=i!=null?S.sess[view.day][i]:null;
+const d=mkDraft(p,k,s?s.h:null);if(txt){d.trab=txt;d.tr=txt}S.drafts.unshift(d);if(s){s.sum='rascunho';if(s.st==='agendada')s.st='presente'}closeSheet();toast('Rascunho pronto em Revisar');render()}
+
+function vRevisar(){return`<p class="proto">Protótipo · dados fictícios</p><div class="head"><div><h1>Passar a limpo</h1><p>${S.drafts.length?`${S.drafts.length} ${S.drafts.length>1?'resumos viraram rascunhos':'resumo virou rascunho'}. Confira, ajuste e aprove.`:'Tudo em dia.'}</p></div></div>
+${S.drafts.length?S.drafts.map(d=>{const p=pat(d.p);return`<section class="card" data-draft="${d.id}"><div class="row" style="justify-content:space-between"><div><h3>${esc(p.name)}</h3><span class="muted">${fmt(fromKey(d.date),{weekday:'long',day:'numeric',month:'short'})}${d.h!=null?` · ${pad(d.h)}h`:''}</span></div><span class="pill">Rascunho</span></div>
+<div class="cols" style="margin-top:12px">${FIELDS.map(([k,l])=>`<div class="f"><label for="${d.id}-${k}">${l}</label><textarea id="${d.id}-${k}" data-k="${k}">${esc(d[k])}</textarea></div>`).join('')}</div>
+<details><summary>Ver transcrição do áudio</summary><p class="muted">${esc(d.tr)}</p></details>
+<p style="margin:12px 0 6px;font-size:14px;font-weight:700">Vira lembrete para a próxima sessão:</p><div class="chips"><span class="chip c">${esc(d.ret)}</span><span class="chip c">${esc(d.mat)}</span></div>
+<div class="row" style="margin-top:16px"><button class="btn" data-act="aprovar" data-d="${d.id}">Aprovar evolução</button><button class="btn line" data-act="descartar" data-d="${d.id}">Descartar</button></div></section>`}).join(''):'<p class="empty">Nenhum rascunho. O sábado ficou livre.</p>'}`}
+
+function vPacientes(){const q=view.q.toLowerCase(),list=S.pats.filter(p=>p.name.toLowerCase().includes(q));
+return`<p class="proto">Protótipo · dados fictícios</p><div class="head"><div><h1>Pacientes</h1><p>${S.pats.length} em atendimento</p></div></div>
+<input class="search" id="q" type="search" placeholder="Buscar paciente" value="${esc(view.q)}" aria-label="Buscar paciente">
+<ul class="list">${list.map(p=>{const pd=p.pend.filter(x=>!x.done).length;return`<li><button class="it" data-act="ficha" data-p="${p.id}"><span class="av">${ini(p.name)}</span><span class="g"><b>${esc(p.name)}</b><small>${age(p.birth)} anos · ${esc(p.grade)} · ${esc(p.complaint)}</small></span>${pd?`<span class="pill todo">${pd} pendência${pd>1?'s':''}</span>`:''}</button></li>`}).join('')}</ul>`}
+
+function vPatient(p){const days=Object.entries(S.sess).filter(([k,l])=>l.some(s=>s.p===p.id)).map(([k,l])=>`${fmt(fromKey(k),{weekday:'short'}).replace('.','')} ${pad(l.find(s=>s.p===p.id).h)}h`);
+return`<p class="proto"><a href="#pacientes" data-act="voltar">← Pacientes</a></p><div class="head"><div class="row" style="gap:16px"><span class="av" style="width:56px;height:56px;font-size:20px">${ini(p.name)}</span><div><h1>${esc(p.name)}</h1><p>${age(p.birth)} anos · ${esc(p.grade)} · ${esc(p.school)}</p></div></div>
+<div class="row"><a class="btn ghost" href="#documentos" data-act="docof" data-p="${p.id}">Gerar documento</a></div></div>
+<div class="cols"><div><section class="card"><h3>Ficha</h3><div class="tl" style="border:0;padding:0"><dl>
+<dt>Queixa</dt><dd>${esc(p.complaint)}</dd><dt>Responsável</dt><dd>${esc(p.guardian)} (${esc(p.rel)})</dd>${p.brought?`<dt>Quem traz</dt><dd>${esc(p.brought)}, resumo vai para a mãe</dd>`:''}<dt>Indicação</dt><dd>${esc(p.ref)}</dd><dt>Desde</dt><dd>${fmt(fromKey(p.since),{month:'long',year:'numeric'})}</dd><dt>Horário</dt><dd>${days.join(', ')||'—'}</dd><dt>Aniversário</dt><dd>${fmt(fromKey(p.birth),{day:'numeric',month:'long'})}</dd><dt>Cobrança</dt><dd>${p.mode==='pacote'?'Pacote mensal':'Por sessão'} · ${S.pay[p.id]}</dd></dl></div></section>
+<section class="card"><h3>Pendências</h3>${p.pend.length?p.pend.map((x,i)=>`<label class="check ${x.done?'done':''}"><input type="checkbox" data-pend="${i}" ${x.done?'checked':''}><span>${esc(x.t)}</span></label>`).join(''):'<p class="muted">Nada pendente.</p>'}</section>
+<section class="card"><h3>Plano de intervenção</h3><ul>${p.plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section></div>
+<section class="card"><h3>Evoluções</h3><div class="tl" style="margin-top:12px">${p.evol.slice().sort((a,b)=>a.date<b.date?1:-1).map(e=>`<div class="e"><b>${fmt(fromKey(e.date),{day:'numeric',month:'long'})}</b><dl>${FIELDS.map(([k,l])=>`<dt>${l.split(' ')[0]==='O'?'Trabalhado':l.split(' ')[0]}</dt><dd>${esc(e[k])}</dd>`).join('')}</dl></div>`).join('')}</div></section></div>`}
+
+function docText(p,t){const ev=p.evol.slice().sort((a,b)=>a.date<b.date?-1:1),f=p.name.split(' ')[0],hd=`Ana Camargo · Neuropsicopedagoga\n${DOCS[t]}\n\nPaciente: ${p.name}, ${age(p.birth)} anos\nEscola: ${p.school}, ${p.grade}\nResponsável: ${p.guardian}\nData: ${fmt(today,{day:'numeric',month:'long',year:'numeric'})}\n\n`,sig=`\n\nAna Camargo\nNeuropsicopedagoga`;
+const hist=ev.map(e=>`• ${fmt(fromKey(e.date),{day:'2-digit',month:'2-digit'})}: ${e.trab} ${e.dif}`).join('\n');
+const B=[
+`Motivo do encaminhamento\n${f} foi encaminhada por ${p.ref}, com queixa de ${p.complaint}.\n\nInstrumentos e observações\nForam realizadas sessões de avaliação com atividades lúdicas, provas pedagógicas e observação do comportamento durante as tarefas.\n\nSíntese\nObservou-se necessidade de intervenção em ${p.focus}. ${ev[0]?.dif||''}\n\nIndicações\nAcompanhamento psicopedagógico semanal, com foco em ${p.focus}, e orientação à família e à escola.`,
+`Objetivos\n${p.plan.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\nEstratégias\n• Jogos de regra e materiais concretos\n• Registro no caderno ao fim de cada atividade\n• Material de reforço semanal para casa\n\nAcompanhamento\nRevisão do plano a cada trimestre, a partir das evoluções registradas.`,
+`Olá, ${p.guardian.split(' ')[0]}!\n\nNos próximos meses, vamos trabalhar com ${f}:\n${p.plan.map(x=>`• ${x}`).join('\n')}\n\nComo vocês podem ajudar em casa: ${ev.at(-1)?.mat||'material de reforço semanal'}\n\nQualquer dúvida, é só me chamar.`,
+`À equipe pedagógica da ${p.school},\n\n${f} está em acompanhamento psicopedagógico desde ${fmt(fromKey(p.since),{month:'long',year:'numeric'})}, com foco em ${p.focus}.\n\nObservações recentes\n${hist}\n\nSugestões para a sala de aula\n• Instruções curtas, uma de cada vez\n• Tempo extra em atividades de ${p.focus}\n• Retorno positivo imediato aos avanços`,
+`Ao longo do ano, ${f} trabalhou ${p.focus}.\n\nRegistro das sessões\n${hist}\n\nAvanços\n${ev.map(e=>e.fam).join(' ')}\n\nPróximos passos\n${p.pend.filter(x=>!x.done).map(x=>`• ${x.t}`).join('\n')||'• Manter o plano atual'}`,
+`Prezado(a) médico(a),\n\n${f} está em acompanhamento psicopedagógico com queixa de ${p.complaint}.\n\nObservações relevantes\n${hist}\n\nColoco-me à disposição para troca de informações.`];
+return hd+B[t]+sig}
+function vDocs(){const p=pat(view.doc.p),t=view.doc.t;return`<p class="proto">Protótipo · dados fictícios</p><div class="head"><div><h1>Documentos</h1><p>O modelo já vem preenchido com a ficha e as evoluções. Ela só ajusta o texto.</p></div></div>
+<div class="cols"><div class="f"><label for="dp">Paciente</label><select id="dp">${S.pats.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+<div class="f"><label for="dt">Documento</label><select id="dt">${DOCS.map((d,i)=>`<option value="${i}" ${i===t?'selected':''}>${d}</option>`).join('')}</select></div></div>
+<div class="f"><label for="dtext">Texto (editável)</label><textarea id="dtext" class="doc" style="min-height:420px;width:100%;border:1.5px solid var(--line)">${esc(docText(p,t))}</textarea></div>
+<div class="row"><button class="btn" data-act="copydoc">Copiar texto</button><span class="muted" style="font-size:14px">No sistema real, sai em PDF com o cabeçalho dela.</span></div>`}
+
+const T={primeira:l=>`Oi, ${l.guardian.split(' ')[0]}! Tudo bem? Obrigada pelo contato e pela confiança de quem me indicou. Pode me contar um pouquinho do que está acontecendo com ${l.child.split(' ')[0]}, a idade e em que ano está na escola? Assim consigo entender se o meu trabalho é o mais indicado.`,
+crp:l=>`Só para deixar claro desde o começo: sou psicopedagoga, com especializações em desenvolvimento infantil, mas não sou psicóloga e não tenho CRP. Trabalho com aprendizagem e regulação emocional no contexto escolar e familiar. Se o caso pedir acompanhamento psicológico, eu te indico um profissional de confiança.`,
+recusa:l=>`${l.guardian.split(' ')[0]}, obrigada por me explicar com tanto cuidado. Pelo que você contou, acredito que o melhor caminho agora não é o meu atendimento. Posso te indicar um profissional mais adequado para esse momento?`,
+encaminha:l=>`${l.guardian.split(' ')[0]}, pelo que conversamos, vale a pena procurar ${l.to||'um psicólogo com CRP'}. Se quiser, te passo o contato. Fico à disposição!`};
+
+const logo=n=>`<svg width="${n}" height="${n}" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#e6dcf7"/><g fill="#fff" stroke="#5b3f8c" stroke-width="1.5"><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(60 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(120 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(180 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(240 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(300 22 22)"/></g><circle cx="22" cy="22" r="4.5" fill="#f6d77a" stroke="#5b3f8c" stroke-width="1.5"/></svg>`;
+const AVAIL=['Segunda à tarde (Santana)','Terça a sexta à tarde (Guarulhos)','Sábado de manhã (Guarulhos)'];
+function vTriagem(){const back=`<p class="proto"><a href="#novos">← Novos contatos</a> · Exemplo 1: o que os pais veem ao abrir o link</p>`,hd=`<div class="fp-head">${logo(44)}<div><b>Ana Camargo</b><small>Neuropsicopedagogia</small></div></div>`;
+if(view.triSent)return back+`<div class="fp">${hd}<h2>Recebi, obrigada!</h2><p>Vou ler com calma e te respondo pelo WhatsApp, normalmente no dia seguinte pela manhã.</p><div class="row"><a class="btn" href="#novos">Ver como chegou para a Ana</a><button class="btn line" data-act="trinova">Preencher de novo</button></div></div>`;
+const fld=(k,l,v,req,type)=>`<div class="f"><label for="tf-${k}">${l}${req?' *':''}</label><input id="tf-${k}" name="${k}" type="${type||'text'}" value="${esc(v)}" ${req?'required':''}></div>`;
+return back+`<form class="fp" id="tf">${hd}<h2>Que bom que você chegou até aqui</h2><p class="muted">Para eu entender melhor e ver se o meu trabalho é o mais indicado, me conta um pouco sobre a criança. Leva uns 2 minutos.</p>
+${fld('child','Nome da criança','Manuela Costa',1)}<div class="cols">${fld('age','Idade','7',1,'number')}${fld('grade','Ano escolar','2º ano')}</div>${fld('school','Escola','Colégio Recanto')}
+<div class="cols">${fld('guardian','Seu nome','Aline Costa',1)}<div class="f"><label for="tf-rel">Você é</label><select id="tf-rel" name="rel"><option>Mãe</option><option>Pai</option><option>Avó ou avô</option><option>Outro</option></select></div></div>
+${fld('ref','Quem te indicou?','Daniela, mãe do Rafael')}
+<div class="f"><label for="tf-c">O que está acontecendo? *</label><textarea id="tf-c" name="complaint" required>Ela troca letras na escrita e fica muito frustrada com a lição de casa, às vezes chora e desiste.</textarea></div>
+<p style="font-weight:700;font-size:14px;margin:0 0 4px">Melhores horários</p>${AVAIL.map((a,i)=>`<label class="ck"><input type="checkbox" name="avail" value="${a}" ${i===1?'checked':''}><span>${a}</span></label>`).join('')}
+<p class="muted" style="font-size:14px">A Ana é neuropsicopedagoga. Não é psicóloga e não tem CRP; se o caso pedir, ela indica um profissional.</p>
+<label class="ck"><input type="checkbox" name="lgpd" required><span>Autorizo o uso destes dados só para este primeiro contato, conforme a LGPD. *</span></label>
+<button class="btn" type="submit" style="width:100%;margin-top:8px">Enviar para a Ana</button></form>`}
+const GREET=`Oi! Aqui é a Ana Camargo, neuropsicopedagoga. Que bom receber sua mensagem! Para eu entender melhor, você pode preencher este formulário rapidinho? Assim que eu ler, te respondo por aqui.`;
+const AWAY=`Oi! Recebi sua mensagem. Atendo de segunda a sábado e respondo a partir das 8h. Até amanhã!`;
+const QR=[['/triagem','Link do formulário de triagem'],['/crp',null],['/horarios','Segunda à tarde em Santana; terça a sexta à tarde e sábado de manhã em Guarulhos.'],['/endereco','Endereço das duas salas, com link do mapa']];
+const CHAT=[{f:'in',t:'Oi, boa tarde! A Patrícia, mãe da Clara, me passou seu contato. Meu filho Lucas tem 9 anos e está com muita dificuldade de concentração na escola.',h:'14:02'},
+{f:'out',t:GREET,link:1,h:'14:02',tag:'Saudação automática'},
+{f:'in',t:'Pronto, preenchi o formulário!',h:'14:09'},
+{f:'out',t:null,crp:1,h:'14:31',tag:'Resposta rápida /crp, enviada pela Ana'},
+{f:'in',t:'Entendi, obrigada! Quando você teria horário?',h:'21:40'},
+{f:'out',t:AWAY,h:'21:40',tag:'Mensagem de ausência automática'}];
+function vWhats(){const n=view.wa??3,crp=T.crp({guardian:'Mãe',child:'Lucas'});
+return`<p class="proto"><a href="#novos">← Novos contatos</a> · Exemplo 2: o número dela no WhatsApp Business (simulação)</p><div class="head"><div><h1>WhatsApp Business no número dela</h1><p>Mesmo número, mesmas conversas. O app passa a responder sozinho o primeiro contato.</p></div></div>
+<div class="wa"><div><div class="phone"><div class="ph-head"><b>Mãe do Lucas</b><small>novo contato</small></div><div class="msgs">${CHAT.slice(0,n).map(m=>`<div class="msg ${m.f}">${esc(m.crp?crp:m.t)}${m.link?` <a href="#triagem">Abrir formulário</a>`:''}<small>${m.tag?esc(m.tag)+' · ':''}${m.h}</small></div>`).join('')}</div></div>
+<div class="row" style="margin-top:12px">${n<CHAT.length?`<button class="btn" data-act="wanext">Próxima mensagem</button>`:''}<button class="btn line" data-act="wareset">Recomeçar</button></div></div>
+<div><section class="card"><h3>Mensagem de saudação</h3><p class="muted" style="font-size:14px">Vai sozinha para quem escreve pela primeira vez ou depois de 14 dias sem conversa. As mães que já falam com ela não recebem.</p><div class="msg out" style="max-width:none">${esc(GREET)} <a href="#triagem">link</a></div></section>
+<section class="card"><h3>Mensagem de ausência</h3><p class="muted" style="font-size:14px">Fora do horário (depois das 19h e aos domingos), combina com o jeito dela de só responder de manhã.</p><div class="msg out" style="max-width:none">${esc(AWAY)}</div></section>
+<section class="card"><h3>Respostas rápidas</h3><p class="muted" style="font-size:14px">Ela digita a barra e escolhe. Nada vai sem ela tocar em enviar.</p><div class="scroll"><table class="qr"><tbody>${QR.map(([k,v])=>`<tr><td>${k}</td><td>${esc(v||crp)}</td></tr>`).join('')}</tbody></table></div></section>
+<p class="muted" style="font-size:14px">O WhatsApp Business é um app gratuito. Ela transfere o número pessoal para ele e mantém as conversas.</p></div></div>`}
+function vNovos(){const L=S.leads,l=L.find(x=>x.id===view.lead);if(l)return vLead(l);
+const lab={novo:'<span class="pill now">Novo</span>',aceito:'<span class="pill ok">Aceito</span>',recusado:'<span class="pill">Recusado</span>',encaminhado:'<span class="pill">Encaminhado</span>'};
+return`<p class="proto">Protótipo · dados fictícios</p><div class="head"><div><h1>Novos contatos</h1><p>Quem chegou pelo WhatsApp, com a triagem pronta. Ela decide aqui.</p></div><button class="btn line" data-act="newlead">Anotar à mão</button></div>
+<p style="font-weight:700;margin:0 0 8px">Como os contatos chegam sozinhos:</p>
+<div class="cols" style="margin-bottom:20px"><a class="card how" href="#triagem"><b>Exemplo 1 · Link de triagem</b><span>O formulário que os pais preenchem pelo celular. A resposta cai aqui.</span></a><a class="card how" href="#whatsapp"><b>Exemplo 2 · WhatsApp Business</b><span>O número dela manda o link sozinho para quem escreve pela primeira vez.</span></a></div>
+<ul class="list">${L.map(l=>`<li><button class="it" data-act="lead" data-l="${l.id}"><span class="av">${ini(l.child)}</span><span class="g"><b>${esc(l.child)}, ${esc(l.age)} anos</b><small>${esc(l.complaint)}</small><small>${esc(l.origem||'Anotado por ela')} · indicação: ${esc(l.ref||'—')} · ${fmt(fromKey(l.at),{day:'numeric',month:'short'})}</small></span>${lab[l.status]}</button></li>`).join('')}</ul>`}
+function vLead(l){return`<p class="proto"><a href="#novos" data-act="leads">← Novos contatos</a></p><div class="head"><div><h1>${esc(l.child)}</h1><p>${esc(l.age)} anos · ${esc(l.grade)} · responsável ${esc(l.guardian)}</p></div></div>
+<div class="cols"><section class="card"><h3>Triagem</h3><div class="tl" style="border:0;padding:0"><dl><dt>Queixa</dt><dd>${esc(l.complaint)}</dd><dt>Indicação</dt><dd>${esc(l.ref)}</dd><dt>Horários</dt><dd>${esc(l.avail)}</dd>${l.to?`<dt>Encaminhado</dt><dd>${esc(l.to)}</dd>`:''}</dl></div>
+<div class="opts"><button class="btn" data-act="aceitar" data-l="${l.id}">Aceitar e criar ficha</button><button class="btn line" data-act="recusar" data-l="${l.id}">Recusar</button>
+<div class="f" style="margin:0"><label for="to">Encaminhar para</label><input id="to" placeholder="Nome do profissional" value="${esc(l.to||'')}"></div><button class="btn ghost" data-act="encaminhar" data-l="${l.id}">Encaminhar</button></div></section>
+<section class="card"><h3>Respostas prontas</h3>${[['primeira','Primeira resposta'],['crp','Sobre o CRP'],['recusa','Recusa gentil'],['encaminha','Encaminhamento']].map(([k,n])=>`<div style="margin-top:14px"><b>${n}</b><p class="muted" style="margin:4px 0 8px">${esc(T[k](l))}</p><div class="row"><button class="btn small ghost" data-act="copyt" data-k="${k}" data-l="${l.id}">Copiar</button><a class="btn small line" href="${wa(T[k](l))}" target="_blank" rel="noopener">Abrir no WhatsApp</a></div></div>`).join('')}</section></div>`}
+function leadSheet(){openSheet(`<button class="x" data-close aria-label="Fechar">×</button><h2>Anotar novo contato</h2><form id="lf" style="margin-top:12px">
+${[['child','Nome da criança'],['age','Idade'],['grade','Ano escolar'],['guardian','Responsável'],['ref','Quem indicou'],['avail','Horários possíveis']].map(([k,l])=>`<div class="f"><label for="lf-${k}">${l}</label><input id="lf-${k}" name="${k}" ${k==='child'||k==='guardian'?'required':''}></div>`).join('')}
+<div class="f"><label for="lf-c">Queixa principal</label><textarea id="lf-c" name="complaint"></textarea></div><button class="btn" type="submit">Salvar</button></form>`);
+$('#lf').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));S.leads.unshift({id:'l'+Date.now(),...o,origem:'Anotado por ela',status:'novo',at:key(today)});closeSheet();render()}}
+
+function vCaixa(){const rows=S.pats.map(p=>{const n=Object.values(S.sess).flat().filter(s=>s.p===p.id&&!s.repo).length*4;const v=p.mode==='pacote'?640*Math.ceil(n/4):180*n;return{p,n,v,st:S.pay[p.id]}});
+const falt=Object.entries(S.sess).flatMap(([k,l])=>l.map((s,i)=>({k,i,s})).filter(x=>x.s.st==='falta')),fc=falt.filter(x=>x.s.fd==='cobrada'),fr=falt.filter(x=>x.s.fd==='a remarcar'||x.s.fd==='remarcada'),fa=falt.filter(x=>x.s.fd==='abonada');
+const prev=rows.reduce((a,r)=>a+r.v,0)+fc.length*180,rec=rows.filter(r=>r.st==='pago').reduce((a,r)=>a+r.v,0)+fc.filter(x=>x.s.paid).length*180,rent=S.exp.reduce((a,x)=>a+(+x.v||0),0);
+return`<p class="proto">Protótipo · dados fictícios</p><div class="head"><div><h1>Caixa de ${fmt(today,{month:'long'})}</h1><p>${brl(rec)} recebidos de ${brl(prev)} previstos</p></div>
+<div class="figs"><div class="fig"><b>${brl(prev-rec)}</b><span>a receber</span></div><div class="fig"><b>${brl(rent)}</b><span>despesas do mês</span></div><div class="fig"><b>${brl(prev-rent)}</b><span>resultado previsto</span></div></div></div>
+<div class="note">Hipóteses a confirmar com a Ana: atendimento particular, pacote mensal de ${brl(640)} ou sessão a ${brl(180)}, pagamento por Pix. As despesas abaixo são exemplos e podem ser editadas.</div>
+<div class="meter" aria-hidden="true"><i style="width:${Math.round(rec/prev*100)}%"></i></div><p class="muted" style="margin:0 0 20px;font-size:14px">${Math.round(rec/prev*100)}% do mês recebido</p>
+<section class="card" style="margin-bottom:20px"><h3>Faltas do mês</h3>${falt.length?'':'<p class="muted">Nenhuma falta marcada. Ao marcar uma falta na agenda, ela escolhe cobrar, remarcar ou abonar.</p>'}
+${fc.length?`<p style="font-weight:700;margin:12px 0 4px">A cobrar</p><div class="scroll"><table class="ft"><tbody>${fc.map(({k,i,s})=>{const p=pat(s.p);return`<tr><td>${esc(p.name)}<br><span class="muted" style="font-size:14px">falta em ${fmt(fromKey(k),{day:'numeric',month:'short'})} às ${pad(s.h)}h</span></td><td class="n">${brl(180)}</td><td>${s.paid?'<span class="pill ok">Pago</span>':'<span class="pill todo">Será cobrada</span>'}</td><td><div class="row" style="flex-wrap:nowrap">${s.paid?`<button class="btn small ghost" data-act="recibo" data-p="${p.id}" data-v="180">Recibo</button><button class="btn small line" data-act="fdespago" data-k="${k}" data-i="${i}">Desfazer pago</button>`:`<button class="btn small" data-act="fpago" data-k="${k}" data-i="${i}">Pago</button><a class="btn small line" href="${wa(`Oi, ${p.guardian.split(' ')[0]}! Conforme combinamos, a sessão de ${fmt(fromKey(k),{day:'numeric',month:'long'})} em que a ${p.name.split(' ')[0]} faltou será cobrada, no valor de ${brl(180)}. Pode ser por Pix. Obrigada!`)}" target="_blank" rel="noopener">Lembrar</a>`}</div></td></tr>`}).join('')}</tbody></table></div>`:''}
+${fr.length?`<p style="font-weight:700;margin:16px 0 4px">Reposições</p><div class="scroll"><table class="ft"><tbody>${fr.map(({k,i,s})=>{const p=pat(s.p);return`<tr><td>${esc(p.name)}<br><span class="muted" style="font-size:14px">falta em ${fmt(fromKey(k),{day:'numeric',month:'short'})} às ${pad(s.h)}h</span></td><td>${s.to?`<span class="pill ok">Remarcada · ${fmt(fromKey(s.to.k),{weekday:'short',day:'numeric',month:'numeric'}).replace('.','')} às ${pad(s.to.h)}h</span>`:'<span class="pill todo">A remarcar</span>'}</td><td><button class="btn small ${s.to?'line':''}" data-act="remar" data-k="${k}" data-i="${i}">${s.to?'Mudar data':'Escolher data e horário'}</button></td></tr>`}).join('')}</tbody></table></div>`:''}
+${fa.length?`<p style="font-weight:700;margin:16px 0 4px">Abonadas</p>${fa.map(({k,s})=>`<p style="margin:4px 0">${esc(pat(s.p).name)} · ${fmt(fromKey(k),{day:'numeric',month:'short'})} às ${pad(s.h)}h</p>`).join('')}`:''}</section>
+<h3 style="margin-bottom:8px">Pacientes do mês</h3><div class="scroll"><table class="pay"><thead><tr><th>Paciente</th><th>Cobrança</th><th class="n">Sessões</th><th class="n">Valor</th><th>Situação</th><th></th></tr></thead><tbody>
+${rows.sort((a,b)=>(a.st==='pago')-(b.st==='pago')).map(r=>`<tr><td>${esc(r.p.name)}</td><td>${r.p.mode==='pacote'?'Pacote':'Sessão'}</td><td class="n">${r.n}</td><td class="n">${brl(r.v)}</td><td>${r.st==='pago'?'<span class="pill ok">Pago</span>':r.st==='atrasado'?'<span class="pill todo">Atrasado</span>':'<span class="pill">A receber</span>'}</td>
+<td><div class="row" style="flex-wrap:nowrap">${r.st==='pago'?`<button class="btn small ghost" data-act="recibo" data-p="${r.p.id}" data-v="${r.v}">Recibo</button><button class="btn small line" data-act="despago" data-p="${r.p.id}">Desfazer pago</button>`:`<button class="btn small" data-act="pago" data-p="${r.p.id}">Recebido</button><a class="btn small line" href="${wa(`Oi, ${r.p.guardian.split(' ')[0]}! Passando para lembrar do pagamento de ${fmt(today,{month:'long'})} da ${r.p.name.split(' ')[0]}, no valor de ${brl(r.v)}. Pode ser por Pix. Obrigada!`)}" target="_blank" rel="noopener">Lembrar</a>`}</div></td></tr>`).join('')}</tbody></table></div>
+<section class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3>Despesas do mês</h3><b>${brl(rent)}</b></div><p class="muted" style="font-size:14px;margin:4px 0 8px">Fixas se repetem todo mês; variáveis ela lança quando acontecem. Toque no valor para editar.</p>
+<div class="scroll"><table class="exp"><thead><tr><th>Despesa</th><th>Tipo</th><th class="n">Valor (R$)</th><th></th></tr></thead><tbody>${S.exp.map((x,i)=>`<tr><td><input data-exp="${i}" data-f="d" value="${esc(x.d)}" aria-label="Descrição"></td><td><select data-exp="${i}" data-f="t" aria-label="Tipo">${['Fixa','Variável'].map(t=>`<option ${t===x.t?'selected':''}>${t}</option>`).join('')}</select></td><td class="n"><input class="val" data-exp="${i}" data-f="v" type="number" min="0" step="10" inputmode="decimal" value="${esc(x.v)}" aria-label="Valor"></td><td><button class="del" data-act="expdel" data-i="${i}" aria-label="Remover">×</button></td></tr>`).join('')}</tbody></table></div>
+<button class="btn ghost" data-act="expadd" style="margin-top:12px">Adicionar despesa</button></section>
+`}
+function remSheet(k,i){const s=S.sess[k][i],p=pat(s.p);let d=addD(today,1);while(d.getDay()===0)d=addD(d,1);const dv=s.to?s.to.k:key(d),hv=s.to?s.to.h:14;
+openSheet(`<button class="x" data-close aria-label="Fechar">×</button><h2>Remarcar ${esc(p.name.split(' ')[0])}</h2><p class="muted">Falta em ${fmt(fromKey(k),{weekday:'long',day:'numeric',month:'long'})} às ${pad(s.h)}h</p>
+<div class="cols"><div class="f"><label for="rd">Data</label><input id="rd" type="date" min="${key(today)}" value="${dv}"></div><div class="f"><label for="rh">Horário</label><select id="rh">${[8,9,10,11,12,13,14,15,16,17,18].map(h=>`<option value="${h}" ${h===hv?'selected':''}>${pad(h)}:00</option>`).join('')}</select></div></div>
+<p class="muted" id="rloc" style="font-size:14px"></p>
+<div class="row"><button class="btn" data-act="remok" data-k="${k}" data-i="${i}">Confirmar reposição</button><button class="btn line" data-close>Decidir depois</button></div>`);
+const upd=()=>{const v=$('#rd').value;if(!v)return;const w=fromKey(v).getDay(),l=S.sess[v]||[];$('#rloc').textContent=w===0?'Domingo: sem atendimento.':`${w===1?'Santana':'Guarulhos'}${l.length?` · já tem ${l.length} atendimentos neste dia`:''}`};$('#rd').oninput=upd;upd()}
+function recibo(p,v){const t=`RECIBO\n\nRecebi de ${p.guardian} o valor de ${brl(+v)}, referente ao atendimento psicopedagógico de ${p.name} no mês de ${fmt(today,{month:'long',year:'numeric'})}.\n\n${fmt(today,{day:'numeric',month:'long',year:'numeric'})}\n\nAna Camargo\nNeuropsicopedagoga`;
+openSheet(`<button class="x" data-close aria-label="Fechar">×</button><h2>Recibo</h2><div class="doc" style="margin:12px 0">${esc(t)}</div><div class="row"><button class="btn" data-act="copyr">Copiar</button><a class="btn line" href="${wa(t)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></div>`);$('#sheetIn').dataset.t=t}
+
+const openSheet=h=>{$('#sheetIn').innerHTML=h;$('#sheet').classList.add('open');$('#sheetIn').querySelector('button,a,input')?.focus()};
+const closeSheet=()=>{clearInterval(recT);$('#sheet').classList.remove('open')};
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-day],[data-slot]');if(!b)return;
+if(b.dataset.day){view.day=b.dataset.day;return render()}
+if(b.dataset.slot!=null)return slotSheet(+b.dataset.slot);
+const a=b.dataset.act,i=b.dataset.i!=null?+b.dataset.i:null,s=i!=null?S.sess[view.day][i]:null;
+if(a==='rec'){recSheet(s.p,i)}
+else if(a==='pres'){s.st='presente';closeSheet();toast('Presença marcada');render()}
+else if(a==='falta'){s.st='falta';const v=b.dataset.v;if(v==='remarcada'){s.fd='a remarcar';render();remSheet(view.day,i)}else{s.fd=v;s.paid=false;closeSheet();toast(v==='cobrada'?'Falta a cobrar, está no Caixa':'Falta abonada');render()}}
+else if(a==='fpago'){const x=S.sess[b.dataset.k][+b.dataset.i];x.paid=true;toast('Pagamento da falta registrado',()=>{x.paid=false});render()}
+else if(a==='fdespago'){S.sess[b.dataset.k][+b.dataset.i].paid=false;toast('Voltou para "Será cobrada"');render()}
+else if(a==='remar'){remSheet(b.dataset.k,+b.dataset.i)}
+else if(a==='remok'){const s0=S.sess[b.dataset.k][+b.dataset.i],v=$('#rd').value,h=+$('#rh').value;if(!v)return toast('Escolha a data');const w=fromKey(v).getDay();if(w===0)return toast('Domingo não tem atendimento');
+if(s0.to){const l=S.sess[s0.to.k]||[];S.sess[s0.to.k]=l.filter(x=>!(x.repo&&x.from===b.dataset.k&&x.p===s0.p))}
+(S.sess[v]=S.sess[v]||[]).push({h,loc:w===1?'Santana':'Guarulhos',p:s0.p,st:'agendada',repo:true,from:b.dataset.k});S.sess[v].sort((x,y)=>x.h-y.h);s0.fd='remarcada';s0.to={k:v,h};closeSheet();toast('Reposição marcada na agenda');render()}
+else if(a==='typed'){const t=$('#typed').value.trim();if(!t)return toast('Escreva o resumo primeiro');finishRec(b.dataset.p,i,t)}
+else if(a==='ficha'){e.preventDefault();closeSheet();if(cur()!=='pacientes'){nextPid=b.dataset.p;location.hash='pacientes'}else{view.pid=b.dataset.p;render();scrollTo(0,0)}}
+else if(a==='voltar'){e.preventDefault();view.pid=null;render()}
+else if(a==='docof'){view.doc={p:b.dataset.p,t:0};view.pid=null}
+else if(a==='aprovar'){const d=S.drafts.find(x=>x.id===b.dataset.d),card=b.closest('[data-draft]');card.querySelectorAll('textarea').forEach(t=>d[t.dataset.k]=t.value);
+const p=pat(d.p);p.evol.push({date:d.date,trab:d.trab,dif:d.dif,ret:d.ret,mat:d.mat,fam:d.fam});p.pend.unshift({t:d.ret,done:false},{t:d.mat,done:false});
+Object.values(S.sess[d.date]||{}).forEach(x=>{if(x.p===d.p&&x.sum==='rascunho')x.sum='aprovado'});S.drafts=S.drafts.filter(x=>x!==d);toast('Evolução salva no prontuário');render()}
+else if(a==='descartar'){S.drafts=S.drafts.filter(x=>x.id!==b.dataset.d);render()}
+else if(a==='copydoc')copy($('#dtext').value);
+else if(a==='newlead')leadSheet();
+else if(a==='lead'){view.lead=b.dataset.l;render();scrollTo(0,0)}
+else if(a==='leads'){e.preventDefault();view.lead=null;render()}
+else if(a==='copyt'){const l=S.leads.find(x=>x.id===b.dataset.l);copy(T[b.dataset.k](l))}
+else if(['aceitar','recusar','encaminhar'].includes(a)){const l=S.leads.find(x=>x.id===b.dataset.l);
+if(a==='aceitar'){l.status='aceito';const id='p'+Date.now();S.pats.push({id,name:l.child,birth:key(new Date(today.getFullYear()-(+l.age||8),0,15,12)),grade:l.grade||'',school:'A preencher',guardian:l.guardian,rel:'responsável',ref:l.ref,complaint:l.complaint,focus:'avaliação inicial',dif:'a observar',ret:'iniciar a avaliação',fam:'a queixa inicial',mode:'sessao',brought:null,since:key(today),plan:['Avaliação psicopedagógica'],pend:[{t:'Agendar a primeira sessão de avaliação',done:false}],evol:[]});S.pay[id]='pendente';toast('Ficha criada em Pacientes')}
+else if(a==='recusar'){l.status='recusado';toast('Marcado como recusado')}
+else{l.to=$('#to').value.trim()||'psicólogo com CRP';l.status='encaminhado';toast('Encaminhamento registrado')}render()}
+else if(a==='pago'){const id=b.dataset.p,old=S.pay[id];S.prev=S.prev||{};S.prev[id]=old;S.pay[id]='pago';toast('Pagamento registrado',()=>{S.pay[id]=old});render()}
+else if(a==='despago'){const id=b.dataset.p;S.pay[id]=(S.prev&&S.prev[id])||'pendente';toast('Pagamento desfeito');render()}
+else if(a==='recibo')recibo(pat(b.dataset.p),b.dataset.v);
+else if(a==='copyr')copy($('#sheetIn').dataset.t);
+else if(a==='expadd'){S.exp.push({d:'Nova despesa',v:0,t:'Variável'});render();const ins=document.querySelectorAll('[data-exp][data-f="d"]');const last=ins[ins.length-1];last.focus();last.select()}
+else if(a==='expdel'){const ix=+b.dataset.i,old=S.exp[ix];S.exp.splice(ix,1);toast('Despesa removida',()=>{S.exp.splice(ix,0,old)});render()}
+else if(a==='wanext'){view.wa=(view.wa??3)+1;render()}
+else if(a==='wareset'){view.wa=1;render()}
+else if(a==='trinova'){view.triSent=false;render()}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='tf')return;e.preventDefault();const fd=new FormData(e.target),o=Object.fromEntries(fd);
+S.leads.unshift({id:'l'+Date.now(),child:o.child,age:o.age,grade:o.grade,school:o.school,guardian:`${o.guardian} (${o.rel.toLowerCase()})`,ref:o.ref,complaint:o.complaint,avail:fd.getAll('avail').join(', ')||'a combinar',origem:'Link de triagem',status:'novo',at:key(today)});
+view.triSent=true;toast('Novo contato chegou em Novos contatos');render();scrollTo(0,0)});
+document.addEventListener('change',e=>{const t=e.target;
+if(t.dataset.exp!=null){const x=S.exp[+t.dataset.exp];x[t.dataset.f]=t.dataset.f==='v'?Math.max(0,+t.value||0):t.value;render();return}
+if(t.dataset.pend!=null){const p=pat(view.pid);p.pend[+t.dataset.pend].done=t.checked;render()}
+else if(t.id==='dp'||t.id==='dt'){view.doc={p:$('#dp').value,t:+$('#dt').value};render()}
+else if(t.id==='photo'&&t.files.length){$('#recMsg')&&($('#recMsg').textContent='Lendo a página…');setTimeout(()=>finishRec(t.dataset.p,isNaN(+t.dataset.i)?null:+t.dataset.i),1000)}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){view.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
+$('#reset1').onclick=()=>{try{localStorage.removeItem(SK)}catch(e){}S=seed();view.day=key(today);view.pid=null;view.lead=null;render();toast('Exemplo restaurado')};
+addEventListener('hashchange',()=>{view.pid=nextPid;nextPid=null;view.triSent=false;view.lead=null;render();scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
