@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de teste</title>
+<meta name="description" content="Guia de uso e roteiro de testes do protótipo da agenda Ana Camargo, com telas do celular e do computador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm, written for Ana: short steps, no jargon
+   IDEA a printed test booklet for the app: each test is a page with steps on the left and the real screens on the right
+   PICTURE the real screens, in a phone frame and a laptop frame, side by side
+   COLOUR the prototype's palette from her Instagram: lilac ground band, deep lavender ink, daisy yellow, rose for warnings
+   TYPE Fredoka 600 titles + Nunito Sans text
+   LAYOUT laptop: text column 40% beside screens; phone: title, screens, then steps */
+:root{color-scheme:light dark;--bg:light-dark(#fdfbff,#191325);--ink:light-dark(#2b1f40,#efe8f9);--muted:light-dark(#685a80,#b5a8cb);--brand:light-dark(#5b3f8c,#cbb6f3);--band:light-dark(#efe7fb,#241b35);--line:light-dark(#e2d8f2,#3a2e50);--card:light-dark(#fff,#201930);--rose:light-dark(#c93f76,#ff8fba);--sun:#f6d77a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);text-wrap:balance}
+h3{font-size:19px}
+a{color:var(--brand);font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{background:var(--band);padding:28px 0 36px}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:24px}
+.brand b{font-family:Fredoka,sans-serif;font-weight:600;display:block}
+.brand small{color:var(--muted)}
+.lead{font-size:19px;max-width:62ch;margin:14px 0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:14px;background:#5b3f8c;color:#fff;text-decoration:none;font-weight:700}
+.btn.ghost{background:var(--card);color:var(--brand);border:1.5px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:end;margin-top:28px}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.toc a{flex:none;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:15px;white-space:nowrap}
+.prep{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:28px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h3{margin-bottom:6px}
+.card p,.card ol{margin:0;font-size:16px}
+.card ol{padding-left:20px}
+.test{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;padding:44px 0;border-top:1px solid var(--line);scroll-margin-top:16px}
+.test .tag{display:inline-block;background:var(--sun);color:#3b2d00;font-weight:700;font-size:14px;border-radius:99px;padding:2px 12px;margin-bottom:10px}
+.test h2{margin-bottom:10px}
+.goal{color:var(--muted);margin:0 0 14px}
+.steps{padding-left:22px;margin:0 0 16px}
+.steps li{margin-bottom:8px}
+.look{background:var(--band);border-radius:14px;padding:12px 16px;font-size:16px;margin-bottom:12px}
+.look b{display:block;font-family:Fredoka,sans-serif;font-weight:600;color:var(--brand)}
+.ask{border-left:3px solid var(--rose);padding:4px 0 4px 14px;font-size:16px}
+.ask b{color:var(--rose)}
+.shots{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--muted);margin-top:6px;text-align:center}
+.phone{width:min(220px,44vw);border:8px solid #2b1f40;border-radius:30px;overflow:hidden;background:#2b1f40;box-shadow:0 1px 0 var(--line)}
+.phone img{display:block;width:100%;height:auto}
+.laptop{width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.laptop .bar{height:22px;background:var(--band);display:flex;gap:6px;align-items:center;padding:0 10px}
+.laptop .bar i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.laptop img{display:block;width:100%;height:auto}
+.warn{background:color-mix(in srgb,var(--rose) 12%,transparent);border-radius:14px;padding:14px 18px;margin:8px 0 0;font-size:16px}
+.end{background:var(--band);padding:40px 0 56px;margin-top:20px}
+.end ul{padding-left:20px;margin:12px 0 20px}
+.end li{margin-bottom:6px}
+@media(max-width:820px){.test{grid-template-columns:minmax(0,1fr);gap:18px;padding:32px 0}.test .shots{order:-1}.hero{grid-template-columns:minmax(0,1fr)}.hero figure{display:none}}
+@media(max-width:480px){.phone{width:calc(50% - 8px);border-width:6px;border-radius:22px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#e6dcf7"/><g fill="#fff" stroke="#5b3f8c" stroke-width="1.5"><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(60 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(120 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(180 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(240 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(300 22 22)"/></g><circle cx="22" cy="22" r="4.5" fill="#f6d77a" stroke="#5b3f8c" stroke-width="1.5"/></svg><span><b>Ana Camargo</b><small>Neuropsicopedagogia</small></span></div>
+<div class="hero"><div>
+<h1>Guia de teste do seu sistema</h1>
+<p class="lead">Este é um primeiro protótipo: dá para clicar em tudo, mas os pacientes e valores são inventados. São 8 testes curtos, uns 20 minutos no total. O mais importante é você dizer o que faz sentido no seu dia a dia e o que não faz.</p>
+<div class="row"><a class="btn" href="./">Abrir o protótipo</a><a class="btn ghost" href="#antes">Antes de começar</a></div>
+</div>
+<figure><div class="phone"><img src="guia/p-hoje.jpg" alt="Tela Hoje no celular" width="390" height="796"></div></figure>
+</div>
+</div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Testes">
+<a href="#antes">Antes de começar</a><a href="#t1">1. O dia</a><a href="#t2">2. Gravar resumo</a><a href="#t3">3. Passar a limpo</a><a href="#t4">4. Ficha</a><a href="#t5">5. Faltas</a><a href="#t6">6. Caixa</a><a href="#t7">7. Novos contatos</a><a href="#t8">8. Documentos</a><a href="#retorno">Seu retorno</a>
+</nav>
+
+<section id="antes">
+<div class="prep">
+<div class="card"><h3>Abra no celular</h3><p>Abra o link no navegador do celular (Safari ou Chrome). Também funciona no computador, com o menu na lateral. No celular, o menu fica no topo e desliza para o lado.</p></div>
+<div class="card"><h3>Deixe com cara de app</h3><ol><li><b>iPhone:</b> no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".</li><li><b>Android:</b> no Chrome, toque nos três pontinhos e em "Adicionar à tela inicial".</li></ol></div>
+<div class="card"><h3>Pode mexer à vontade</h3><p>Nada aqui é de verdade e o que você mexer fica salvo só no seu aparelho. Para voltar ao início, toque em "Restaurar exemplo" (no computador, na lateral esquerda).</p></div>
+<div class="card"><h3>Mande o retorno por áudio</h3><p>Enquanto testa, grave áudios curtos no WhatsApp com o que achar. Não precisa escrever nada.</p></div>
+</div>
+<p class="warn"><b>Atenção:</b> alguns botões abrem o WhatsApp com uma mensagem já escrita. Isso é só para mostrar como ficaria. Não precisa enviar, é só fechar e voltar.</p>
+</section>
+
+<section class="test" id="t1"><div>
+<span class="tag">Teste 1 · 2 min</span><h2>Ver o seu dia</h2>
+<p class="goal">A tela Hoje mostra os atendimentos do dia como a margem de um caderno, com o horário grande ao lado de cada criança.</p>
+<ol class="steps"><li>Abra o protótipo. Ele já começa na tela <b>Hoje</b>.</li><li>Veja os números no topo: atendimentos, sessões sem resumo e rascunhos para revisar.</li><li>Veja o aviso de aniversário e toque em "Preparar mensagem".</li><li>Toque nos dias da semana para ver segunda em Santana e sábado de manhã.</li></ol>
+<div class="look"><b>Repare</b>O paciente das 15h aparece em amarelo como o próximo, com o lembrete do que retomar com ele.</div>
+<p class="ask"><b>Conte pra gente:</b> é isso que você quer ver primeiro quando abre o celular entre um paciente e outro?</p>
+</div><div class="shots"><figure><div class="phone"><img loading="lazy" src="guia/p-hoje.jpg" alt="Hoje no celular" width="390" height="796"></div><figcaption>Celular</figcaption></figure><figure style="flex:1 1 320px"><div class="laptop"><div class="bar"><i></i><i></i><i></i></div><img loading="lazy" src="guia/d-hoje.jpg" alt="Hoje no computador" width="1280" height="800"></div><figcaption>Computador</figcaption></figure></div></section>
+
+<section class="test" id="t2"><div>
+<span class="tag">Teste 2 · 3 min</span><h2>Gravar o resumo da sessão</h2>
+<p class="goal">A ideia é você falar 30 a 60 segundos logo depois da sessão, no intervalo ou no carro, e o sistema organizar tudo.</p>
+<ol class="steps"><li>Na tela Hoje, toque na <b>Helena Prado, 14h</b>.</li><li>Toque em <b>Gravar resumo da sessão</b>.</li><li>Toque no microfone, fale como se estivesse ditando para o caderno e toque de novo para terminar.</li><li>Teste também "Prefiro digitar" e "Fotografar a página do caderno".</li></ol>
+<div class="look"><b>Repare</b>Os tópicos na tela são os que você mesma citou: o que trabalhou, dificuldades, o que retomar, material para casa e conversa com a família.</div>
+<p class="ask"><b>Conte pra gente:</b> em que momento você gravaria? Faltou algum tópico?</p>
+<p class="warn" style="margin-top:12px">No protótipo o áudio não é gravado de verdade: aparece um texto de exemplo. No sistema final, o que você falar é o que entra.</p>
+</div><div class="shots"><figure><div class="phone"><img loading="lazy" src="guia/p-sessao.jpg" alt="Opções da sessão" width="390" height="796"></div><figcaption>Ao tocar no paciente</figcaption></figure><figure><div class="phone"><img loading="lazy" src="guia/p-gravar.jpg" alt="Gravando o resumo" width="390" height="796"></div><figcaption>Gravando</figcaption></figure></div></section>
+
+<section class="test" id="t3"><div>
+<span class="tag">Teste 3 · 3 min</span><h2>Passar a limpo</h2>
+<p class="goal">Em vez de passar o caderno a limpo no sábado, você só confere o que o sistema montou e aprova.</p>
+<ol class="steps"><li>Toque em <b>Revisar</b>.</li><li>Leia um rascunho, mude alguma palavra e abra "Ver transcrição do áudio".</li><li>Toque em <b>Aprovar evolução</b>.</li><li>Vá em Pacientes, abra essa criança e veja a evolução nova no histórico.</li></ol>
+<div class="look"><b>Repare</b>O que você falou em "retomar" e "material para casa" vira lembrete na próxima sessão da criança.</div>
+<p class="ask"><b>Conte pra gente:</b> esses campos são os que você usa na evolução? Mudaria algum nome?</p>
+</div><div class="shots"><figure><div class="phone"><img loading="lazy" src="guia/p-revisar.jpg" alt="Revisar no celular" width="390" height="796"></div><figcaption>Celular</figcaption></figure><figure style="flex:1 1 320px"><div class="laptop"><div class="bar"><i></i><i></i><i></i></div><img loading="lazy" src="guia/d-revisar.jpg" alt="Revisar no computador" width="1280" height="800"></div><figcaption>Computador</figcaption></figure></div></section>
+
+<section class="test" id="t4"><div>
+<span class="tag">Teste 4 · 2 min</span><h2>A ficha do paciente</h2>
+<p class="goal">A pasta de cada criança: dados, responsáveis, quem indicou, pendências, plano de intervenção e todas as evoluções.</p>
+<ol class="steps"><li>Toque em <b>Pacientes</b> e use a busca.</li><li>Abra uma criança.</li><li>Marque uma pendência como feita.</li><li>Toque em "Gerar documento".</li></ol>
+<p class="ask"><b>Conte pra gente:</b> o que mais você guarda na pasta de cada paciente que não está aqui?</p>
+</div><div class="shots"><figure><div class="phone"><img loading="lazy" src="guia/p-ficha.jpg" alt="Ficha da paciente" width="390" height="796"></div><figcaption>Celular</figcaption></figure></div></section>
+
+<section class="test" id="t5"><div>
+<span class="tag">Teste 5 · 3 min</span><h2>Marcar faltas</h2>
+<p class="goal">Para cada falta você decide na hora: cobrar, remarcar ou abonar. Nada se perde.</p>
+<ol class="steps"><li>Na tela Hoje, toque num paciente e abra <b>Marcar falta</b>.</li><li><b>Cobrar:</b> a falta vai para o Caixa como "Será cobrada", com os botões Pago e Lembrar.</li><li><b>Remarcar:</b> escolha data e horário. A reposição entra na agenda daquele dia. Se tocar em "Decidir depois", ela fica na lista "A remarcar".</li><li><b>Abonar:</b> fica só registrada.</li></ol>
+<p class="ask"><b>Conte pra gente:</b> é assim que você decide hoje? Cobra o valor cheio da sessão?</p>
+</div><div class="shots"><figure><div class="phone"><img loading="lazy" src="guia/p-falta.jpg" alt="Marcar falta" width="390" height="796"></div><figcaption>Escolher o que fazer</figcaption></figure><figure><div class="phone"><img loading="lazy" src="guia/p-remarcar.jpg" alt="Remarcar com data e horário" width="390" height="796"></div><figcaption>Remarcar</figcaption></figure><figure><div class="phone"><img loading="lazy" src="guia/p-caixa.jpg" alt="Faltas no Caixa" width="390" height="796"></div><figcaption>No Caixa</figcaption></figure></div></section>
+
+<section class="test" id="t6"><div>
+<span class="tag">Teste 6 · 3 min</span><h2>Caixa e despesas</h2>
+<p class="goal">Quanto entrou, quanto falta receber, quanto saiu com as salas e o que sobra no mês.</p>
+<ol class="steps"><li>Toque em <b>Caixa</b>.</li><li>Marque um paciente como <b>Recebido</b> e toque em <b>Desfazer</b> no aviso que aparece.</li><li>Toque em <b>Recibo</b> num paciente que já pagou.</li><li>Em <b>Despesas do mês</b>, mude o valor do aluguel e adicione uma despesa nova.</li></ol>
+<div class="look"><b>Repare</b>Os valores (sessão a R$ 180, pacote a R$ 640, aluguéis) são exemplos. Vamos trocar pelos seus.</div>
+<p class="ask"><b>Conte pra gente:</b> como você cobra hoje (sessão, pacote, avaliação à parte) e quais gastos quer acompanhar?</p>
+</div><div class="shots"><figure style="flex:1 1 320px"><div class="laptop"><div class="bar"><i></i><i></i><i></i></div><img loading="lazy" src="guia/d-caixa.jpg" alt="Caixa no computador" width="1280" height="800"></div><figcaption>Computador</figcaption></figure><figure><div class="phone"><img loading="lazy" src="guia/p-despesas.jpg" alt="Despesas no celular" width="390" height="796"></div><figcaption>Despesas no celular</figcaption></figure></div></section>
+
+<section class="test" id="t7"><div>
+<span class="tag">Teste 7 · 3 min</span><h2>Novos contatos</h2>
+<p class="goal">Duas ideias para os novos pacientes chegarem já com a triagem pronta, sem você anotar nada.</p>
+<ol class="steps"><li>Toque em <b>Novos contatos</b>.</li><li><b>Exemplo 1, link de triagem:</b> é o formulário que os pais preenchem. Toque em <b>Enviar para a Ana</b> e veja o contato chegar na sua lista.</li><li><b>Exemplo 2, WhatsApp Business:</b> toque em "Próxima mensagem" e veja a resposta automática com o link, o atalho do texto sobre o CRP e a mensagem fora do horário.</li><li>Abra um contato e teste aceitar, recusar e encaminhar.</li></ol>
+<div class="look"><b>Repare</b>No WhatsApp Business você continua com o mesmo número e as mesmas conversas. Ele só responde sozinho o primeiro contato.</div>
+<p class="ask"><b>Conte pra gente:</b> toparia usar o WhatsApp Business no seu número? Faltou alguma pergunta no formulário?</p>
+</div><div class="shots"><figure><div class="phone"><img loading="lazy" src="guia/p-triagem.jpg" alt="Formulário para os pais" width="390" height="796"></div><figcaption>O que os pais veem</figcaption></figure><figure style="flex:1 1 320px"><div class="laptop"><div class="bar"><i></i><i></i><i></i></div><img loading="lazy" src="guia/d-whatsapp.jpg" alt="Simulação do WhatsApp Business" width="1280" height="800"></div><figcaption>WhatsApp Business, no computador</figcaption></figure></div></section>
+
+<section class="test" id="t8"><div>
+<span class="tag">Teste 8 · 2 min</span><h2>Documentos</h2>
+<p class="goal">Relatórios que já saem preenchidos com a ficha e as evoluções. Você só ajusta o texto.</p>
+<ol class="steps"><li>Toque em <b>Documentos</b> (no celular, ele fica no menu do topo).</li><li>Escolha uma criança e um tipo: avaliação, plano de intervenção, síntese para os pais, escola, evolução anual ou médico.</li><li>Edite o texto e toque em <b>Copiar texto</b>.</li></ol>
+<p class="ask"><b>Conte pra gente:</b> se puder, mande um relatório seu de verdade (sem nome da criança) para deixarmos o modelo igual ao seu.</p>
+</div><div class="shots"><figure style="flex:1 1 320px"><div class="laptop"><div class="bar"><i></i><i></i><i></i></div><img loading="lazy" src="guia/d-documentos.jpg" alt="Documentos no computador" width="1280" height="800"></div><figcaption>Computador</figcaption></figure></div></section>
+</div>
+
+<section class="end" id="retorno"><div class="wrap">
+<h2>Seu retorno</h2>
+<p class="lead" style="margin-bottom:0">Depois de testar, um áudio respondendo estas perguntas já ajuda muito:</p>
+<ul>
+<li>O que você usaria todo dia? E o que não usaria?</li>
+<li>Gravar o resumo depois da sessão funcionaria na sua rotina?</li>
+<li>O que achou das cores e do jeito das telas?</li>
+<li>Prefere o link de triagem, o WhatsApp Business ou os dois?</li>
+<li>O que está faltando para você largar o caderno de organização?</li>
+</ul>
+<a class="btn" href="./">Abrir o protótipo</a>
+</div></section>
+</body>
+</html>

@@ -116,6 +116,7 @@ th{font-size:13px;color:var(--muted);font-weight:700}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sheet{position:fixed;inset:0;background:rgba(10,20,18,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .sheet.open{display:flex}
+.sheet .in:focus{outline:none}
 .sheet .in{background:var(--bg);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(16px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.sheet{align-items:center}.sheet .in{border-radius:20px}}
 .sheet .x{float:right;background:var(--soft);border:0;border-radius:50%;width:40px;height:40px;font-size:20px;line-height:1}
@@ -213,7 +214,7 @@ main{padding:18px 16px 40px}
 <aside class="side">
 <a class="brand" href="#hoje"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#e6dcf7"/><g fill="#fff" stroke="#5b3f8c" stroke-width="1.5"><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(60 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(120 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(180 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(240 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(300 22 22)"/></g><circle cx="22" cy="22" r="4.5" fill="#f6d77a" stroke="#5b3f8c" stroke-width="1.5"/></svg><span><b>Ana Camargo</b><small>Neuropsicopedagogia</small></span></a>
 <nav class="nav" id="nav"></nav>
-<div class="foot">Protótipo com dados fictícios. O que você mexer fica só neste aparelho.<br><button id="reset1">Restaurar exemplo</button></div>
+<div class="foot">Protótipo com dados fictícios. O que você mexer fica só neste aparelho.<br><button id="reset1">Restaurar exemplo</button><br><a href="https://matheusfonteles.github.io/prototipo-ana-camargo/guia.html" style="color:#fff;display:inline-block;margin-top:10px">Guia de teste</a></div>
 </aside>
 <div>
 <div class="mtop"><header class="top"><a class="brand" href="#hoje"><svg width="36" height="36" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#e6dcf7"/><g fill="#fff" stroke="#5b3f8c" stroke-width="1.5"><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(60 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(120 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(180 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(240 22 22)"/><ellipse cx="22" cy="12.5" rx="4.5" ry="7" transform="rotate(300 22 22)"/></g><circle cx="22" cy="22" r="4.5" fill="#f6d77a" stroke="#5b3f8c" stroke-width="1.5"/></svg><span><b>Ana Camargo</b><small>Neuropsicopedagogia</small></span></a></header><nav class="tabs" id="tabs" aria-label="Seções"></nav></div>
@@ -458,7 +459,7 @@ const upd=()=>{const v=$('#rd').value;if(!v)return;const w=fromKey(v).getDay(),l
 function recibo(p,v){const t=`RECIBO\n\nRecebi de ${p.guardian} o valor de ${brl(+v)}, referente ao atendimento psicopedagógico de ${p.name} no mês de ${fmt(today,{month:'long',year:'numeric'})}.\n\n${fmt(today,{day:'numeric',month:'long',year:'numeric'})}\n\nAna Camargo\nNeuropsicopedagoga`;
 openSheet(`<button class="x" data-close aria-label="Fechar">×</button><h2>Recibo</h2><div class="doc" style="margin:12px 0">${esc(t)}</div><div class="row"><button class="btn" data-act="copyr">Copiar</button><a class="btn line" href="${wa(t)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></div>`);$('#sheetIn').dataset.t=t}
 
-const openSheet=h=>{$('#sheetIn').innerHTML=h;$('#sheet').classList.add('open');$('#sheetIn').querySelector('button,a,input')?.focus()};
+const openSheet=h=>{$('#sheetIn').innerHTML=h;$('#sheet').classList.add('open');$('#sheetIn').tabIndex=-1;$('#sheetIn').focus({preventScroll:true})};
 const closeSheet=()=>{clearInterval(recT);$('#sheet').classList.remove('open')};
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
